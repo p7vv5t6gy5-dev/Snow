@@ -1,0 +1,188 @@
+/* Layout is shared; each resort restyles it through [data-r] rules below. */
+:root{--bg:#fff;--ink:#111;--mute:#555;--rad:8px;--seg-bg:#ececec;--seg-on-bg:#111;--seg-on-fg:#fff;--seg-off-fg:#111;
+  --font:'Noto Sans JP',system-ui,sans-serif;--head:var(--font);--num:var(--font);--bar:#111;--bar-hi:#1f8fd6;--accent:#6fd3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--font);-webkit-text-size-adjust:100%;overflow-x:clip}
+body{padding:calc(env(safe-area-inset-top) + 8px) 16px calc(96px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;transition:background .3s}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--bar-hi);outline-offset:2px}
+.mute{color:var(--mute)}
+.lbl{font-size:11px;font-weight:700;color:var(--mute);line-height:1.3;white-space:pre-line}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.hdr{border-bottom:4px solid var(--ink);padding-bottom:6px}
+.hdr .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.kicker{font-size:11px;font-weight:700;letter-spacing:2px}
+.hdr h1{margin:0;font:900 32px/1.05 var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr h1 small{font-size:14px;font-weight:700;margin-left:8px}
+.hdr .time{font-size:12px;font-weight:500;margin-top:2px;opacity:.85}
+.pick{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:22px;border:2px solid currentColor;background:transparent;font-weight:900;font-size:13px;flex:none}
+
+/* area switcher */
+.seg{display:grid;gap:4px;background:var(--seg-bg);border-radius:var(--rad);padding:4px;margin-top:8px}
+.seg button{min-height:46px;border:0;border-radius:var(--rad);background:transparent;color:var(--seg-off-fg);font:900 14px/1.15 var(--font);padding:2px}
+.seg button span{display:block;font-size:9px;font-weight:700;letter-spacing:1px}
+.seg button[aria-selected=true]{background:var(--seg-on-bg);color:var(--seg-on-fg)}
+
+/* cam */
+.cam{position:relative;margin-top:8px;aspect-ratio:16/10;border-radius:var(--rad);overflow:hidden;background:#0b141c;display:block}
+.cam img,.cam iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.cam .tag{position:absolute;top:8px;left:8px;background:#111;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px}
+.cam .note{position:absolute;left:0;right:0;bottom:0;padding:14px 10px 6px;font-size:12px;color:#e8f0f6;background:linear-gradient(transparent,#000b)}
+.cam .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:32px;border:0;background:#000a;color:#fff;display:flex;align-items:center;justify-content:center}
+.cam .linkcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#e8f0f6;text-decoration:none;text-align:center;padding:16px;font-weight:700}
+.sign{position:absolute;right:8px;top:8px;min-width:70px;text-align:center;border-radius:4px;padding:3px 8px;font:900 13px/1.2 var(--font)}
+.sign span{display:block;font-size:9px;font-weight:700;letter-spacing:1px}
+.sign.open{background:#1f9d55;color:#fff}.sign.part{background:#f2a900;color:#111}.sign.closed{background:#d7261e;color:#fff}
+
+/* past hours */
+.histhead{display:flex;justify-content:space-between;margin-top:8px}
+.hist{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;margin-top:4px;padding-bottom:2px;scrollbar-width:none}
+.hist::-webkit-scrollbar{display:none}
+.hist button{flex:0 0 calc((100% - 28px)/8);min-width:40px;height:44px;padding:0;border:0;border-radius:4px;position:relative;overflow:hidden;background:#223;scroll-snap-align:start}
+.hist img{width:100%;height:100%;object-fit:cover;display:block}
+.hist b{position:absolute;left:0;right:0;bottom:1px;font-size:9px;color:#fff;text-shadow:0 1px 2px #000}
+.hist button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
+.hist .none{font-size:12px;color:var(--mute);padding:6px 0}
+
+/* countdown + 72h */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.board{background:#101418;color:#f5f5f0;border-radius:var(--rad);padding:8px 12px;height:100px;display:flex;flex-direction:column;justify-content:space-between}
+.board .lbl{color:inherit;opacity:.75}
+.board .big{display:flex;align-items:baseline;justify-content:space-between}
+.board .big b{font:400 48px/.9 var(--num);color:var(--accent)}
+.board .big span{font:12px/1.3 var(--num);text-align:right;white-space:pre-line}
+.board .add{min-height:44px;border-radius:var(--rad);border:2px solid currentColor;background:transparent;font-weight:700;font-size:14px}
+.box{border:2px solid var(--ink);border-radius:var(--rad)}
+.n72{height:100px;padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.n72 b{font:900 48px/.9 var(--head)}
+.n72 b small{font-size:15px;font-weight:700;margin-left:3px}
+
+/* 7-day chart */
+.fc{margin-top:8px;padding:8px 12px 6px}
+.fc .top{display:flex;justify-content:space-between}
+.bars,.dlab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.bars{align-items:end;height:80px;margin-top:4px}
+.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:80px;gap:2px}
+.bars span{font:700 13px var(--num)}
+.bars i{display:block;width:100%;border-radius:3px;background:var(--bar)}
+.bars i.hi{background:var(--bar-hi)}
+.dlab{margin-top:3px;text-align:center;line-height:1.15;font-size:13px;font-weight:800}
+.dlab small{display:block;font-size:8px;font-weight:700;color:var(--mute)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.stats div{border-top:3px solid var(--ink);padding-top:3px}
+.stats .k{font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats .v{font:900 19px/1.2 var(--head);white-space:nowrap}
+.stats .v small{font-size:10px;font-weight:500}
+.src{font-size:11px;color:var(--mute);margin:10px 0 0}
+.src a{color:inherit}
+
+/* cams view, hourly view */
+.camgrid{display:grid;gap:12px;margin-top:8px}
+.camgrid h3{margin:0 0 4px;font:900 16px var(--head)}
+.hourly{margin-top:8px}
+.hr{display:grid;grid-template-columns:3.2em 3em minmax(0,1fr) 4.6em;align-items:center;gap:8px;min-height:36px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent);font-size:14px}
+.hr .t{font-weight:800}.hr .w{text-align:right;color:var(--mute);font-size:12px;white-space:nowrap}
+.hr .sb{height:14px;border-radius:3px;background:var(--bar);min-width:2px}
+.hr .sb.hi{background:var(--bar-hi)}
+.day{font:900 13px var(--head);padding:10px 0 2px;color:var(--mute)}
+
+/* tab bar */
+.tabbar{position:fixed;left:50%;width:max-content;white-space:nowrap;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:5px;background:#111;border-radius:30px;z-index:5}
+.tabbar button{min-height:46px;padding:0 16px;border:0;border-radius:23px;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.tabbar button b{font-size:14px;font-weight:900}.tabbar button span{font-size:9px;font-weight:700;letter-spacing:1px}
+.tabbar button[aria-pressed=true]{background:#fff;color:#111}
+
+/* sheets */
+.scrim{position:fixed;inset:0;background:#0008;z-index:10;display:flex;flex-direction:column;justify-content:flex-end}
+.sheet{background:#fff;color:#111;border-radius:18px 18px 0 0;padding:10px 16px calc(24px + env(safe-area-inset-bottom));font-family:'Noto Sans JP',system-ui,sans-serif;max-width:520px;width:100%;margin:0 auto;max-height:85vh;overflow:auto}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#ccc;margin:0 auto 10px}
+.sheet .row{display:flex;justify-content:space-between;align-items:center}
+.sheet h2{margin:0;font-size:20px;font-weight:900}
+.sheet .done{min-height:44px;border:0;background:none;font-weight:700;color:#1f6fb5}
+.rs{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px;margin-top:4px;border:0;border-radius:12px;background:transparent;text-align:left}
+.rs[aria-current=true]{background:#eef2f6}
+.rs .cc{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;flex:none}
+.rs .nm{flex:1;line-height:1.2}.rs .nm b{display:block;font-size:16px}.rs .nm span{font-size:12px;color:#666}
+.sheet label{display:block;font-weight:700;margin:12px 0 6px}
+.sheet input{width:100%;min-height:48px;font-size:16px;padding:0 12px;border:2px solid #ccc;border-radius:10px}
+.sheet .btns{display:flex;gap:8px;margin-top:12px}
+.sheet .btns button{flex:1;min-height:48px;border-radius:12px;border:2px solid #111;background:#fff;font-weight:700}
+.sheet .btns button.pri{background:#111;color:#fff}
+.sheet .hint{font-size:13px;color:#666;margin:10px 0 0}
+
+/* ---------- Rusutsu: Japanese resort signage ---------- */
+[data-r=rusutsu]{--accent:#6fd3ff}
+[data-r=rusutsu] .pick{border-radius:22px}
+
+/* ---------- Niseko: Niseko United orange ---------- */
+[data-r=niseko]{--bg:#efedea;--ink:#141414;--mute:#5c5753;--rad:0px;--seg-bg:#dcd9d5;--seg-on-bg:#141414;--seg-on-fg:#fff;--seg-off-fg:#141414;
+  --font:'Oswald','Noto Sans JP',sans-serif;--head:var(--font);--num:'Oswald',sans-serif;--bar:#141414;--bar-hi:#ff5000;--accent:#ff6a1f}
+[data-r=niseko] .hdr{background:repeating-radial-gradient(circle at 100% 100%,#ff5000 0 12px,#ec4a00 12px 14px);color:#141414;padding:10px 12px;border:0}
+[data-r=niseko] .hdr h1{font-weight:700}
+[data-r=niseko] .pick{border-radius:0}
+[data-r=niseko] .seg button[aria-selected=true]{box-shadow:inset 0 -4px 0 #ff5000}
+[data-r=niseko] .seg button{font-weight:700}
+[data-r=niseko] .board{background:#141414}
+[data-r=niseko] .box{border:0;background:#fff}
+[data-r=niseko] .tabbar{border-radius:0;background:#141414}
+[data-r=niseko] .tabbar button{border-radius:0}
+[data-r=niseko] .tabbar button[aria-pressed=true]{background:#ff5000;color:#141414}
+[data-r=niseko] .sign.open{background:#ff5000;color:#141414}
+[data-r=niseko] .sign.part{background:#fff;color:#141414;border:2px solid #141414}
+[data-r=niseko] .sign.closed{background:#141414;color:#ff6a1f}
+
+/* ---------- Kiroro: Japanese blue road signs ---------- */
+[data-r=kiroro]{--bg:#f4f7fb;--ink:#0b3d91;--mute:#4a5d80;--rad:6px;--seg-bg:#dde5f2;--seg-on-bg:#0b4ea2;--seg-on-fg:#fff;--seg-off-fg:#0b3d91;
+  --font:'Zen Kaku Gothic New',sans-serif;--head:var(--font);--num:var(--font);--bar:#0b4ea2;--bar-hi:#00a0e9;--accent:#fff}
+[data-r=kiroro] .hdr,[data-r=kiroro] .board{background:#0b4ea2;color:#fff;border-radius:8px;border:0;box-shadow:inset 0 0 0 3px #0b4ea2,inset 0 0 0 5px #fff}
+[data-r=kiroro] .hdr{padding:10px 12px}
+[data-r=kiroro] .board .big b{font-weight:900}
+[data-r=kiroro] .pick{border-radius:6px}
+[data-r=kiroro] .box{background:#fff;border-color:#0b4ea2}
+[data-r=kiroro] .tabbar{background:#0b4ea2;border-radius:8px;box-shadow:inset 0 0 0 2px #fff}
+[data-r=kiroro] .tabbar button{border-radius:5px}
+[data-r=kiroro] .tabbar button[aria-pressed=true]{color:#0b4ea2}
+[data-r=kiroro] .sign.open{background:#0b4ea2}[data-r=kiroro] .sign.part{background:#fff;color:#0b4ea2;border:2px solid #0b4ea2}
+
+/* ---------- Zao Onsen: onsen-town indigo and vermilion ---------- */
+[data-r=zao]{--bg:#fff;--ink:#1c2b4a;--mute:#5a6478;--rad:2px;--seg-bg:#e6e9f0;--seg-on-bg:#1c2b4a;--seg-on-fg:#fff;--seg-off-fg:#1c2b4a;
+  --head:'Zen Old Mincho',serif;--num:'Zen Old Mincho',serif;--bar:#1c2b4a;--bar-hi:#c8372d;--accent:#fff}
+[data-r=zao] .hdr{border-bottom:6px double #1c2b4a}
+[data-r=zao] .pick{border:0;border-radius:2px;background:#c8372d;color:#fff}
+[data-r=zao] .board{background:#1c2b4a;border-left:6px solid #c8372d}
+[data-r=zao] .board .big b{font-weight:900}
+[data-r=zao] .box{border-width:1px}
+[data-r=zao] .tabbar{background:#1c2b4a;border-radius:4px}
+[data-r=zao] .tabbar button{border-radius:2px}
+[data-r=zao] .tabbar button[aria-pressed=true]{background:#c8372d;color:#fff}
+[data-r=zao] .sign.open{background:#1c2b4a}[data-r=zao] .sign.part{background:#fff;color:#c8372d;border:2px solid #c8372d}[data-r=zao] .sign.closed{background:#c8372d}
+
+/* ---------- Cardrona: NZ conservation track signs ---------- */
+[data-r=cardrona]{--bg:#f1f4ef;--ink:#1f4d36;--mute:#4f6458;--rad:10px;--seg-bg:#dde5dc;--seg-on-bg:#1f4d36;--seg-on-fg:#f4c430;--seg-off-fg:#1f4d36;
+  --font:'Archivo',sans-serif;--head:var(--font);--num:var(--font);--bar:#1f4d36;--bar-hi:#d9a400;--accent:#f4c430}
+[data-r=cardrona] .hdr{background:#1f4d36;color:#f4c430;border-radius:12px;padding:10px 12px;border:0}
+[data-r=cardrona] .hdr h1{font-weight:800}
+[data-r=cardrona] .board{background:#1f4d36;color:#f4c430}
+[data-r=cardrona] .board .big b{font-weight:800}
+[data-r=cardrona] .box{background:#fff;border:0}
+[data-r=cardrona] .tabbar{background:#1f4d36}
+[data-r=cardrona] .tabbar button{color:#f4c430}
+[data-r=cardrona] .tabbar button[aria-pressed=true]{background:#f4c430;color:#1f4d36}
+[data-r=cardrona] .sign.open{background:#1f4d36;color:#f4c430}[data-r=cardrona] .sign.closed,[data-r=cardrona] .sign.part{background:#f4c430;color:#1f4d36}
+
+/* ---------- Perisher: Australian green road signs ---------- */
+[data-r=perisher]{--bg:#fff;--ink:#0d2b1f;--mute:#4a5a52;--rad:6px;--seg-bg:#e5ece8;--seg-on-bg:#00653a;--seg-on-fg:#fff;--seg-off-fg:#0d2b1f;
+  --font:'Overpass',sans-serif;--head:var(--font);--num:var(--font);--bar:#00653a;--bar-hi:#c99f00;--accent:#fff}
+[data-r=perisher] .hdr,[data-r=perisher] .board{background:#00653a;color:#fff;border-radius:8px;border:0;box-shadow:inset 0 0 0 3px #00653a,inset 0 0 0 5px #fff}
+[data-r=perisher] .hdr{padding:10px 12px}
+[data-r=perisher] .hdr h1,[data-r=perisher] .board .big b{font-weight:800}
+[data-r=perisher] .pick{border-radius:6px}
+[data-r=perisher] .box{border-width:3px}
+[data-r=perisher] .tabbar{background:#00653a;border-radius:8px;box-shadow:inset 0 0 0 2px #fff}
+[data-r=perisher] .tabbar button{border-radius:5px}
+[data-r=perisher] .tabbar button[aria-pressed=true]{color:#00653a}
+[data-r=perisher] .sign.open{background:#00653a}[data-r=perisher] .sign.part,[data-r=perisher] .sign.closed{background:#f6c700;color:#111;border:2px solid #111}
