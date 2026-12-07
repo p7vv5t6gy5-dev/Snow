@@ -50,6 +50,9 @@ To share it, send the link to the other person (Messages is fine) and they follo
 
 ## Adding a resort
 
-1. Add a block to `config.js`: location, elevations, time zone, cams and labels.
-2. Add a `[data-r="<id>"]` theme in `styles.css` and a chip colour in `app.js` (`CHIP` and `BG`).
-3. Still-image cams are snapshotted automatically. A resort's own report needs a small scraper in `scripts/update.py`, like the Rusutsu one.
+Everything about a resort lives in one entry in `config.js`: location, cams, labels and its look (colours, fonts and sign styles). The top of that file explains each field.
+
+1. Copy an existing entry that's close to what you want, give it a new `id`, and change the details.
+2. Upload the new `config.js` with **Add file → Upload files**. The app updates within a couple of minutes.
+
+Still-image cams get hourly snapshots automatically. The only time another file changes is when a resort gets its own snow-report reader in `scripts/update.py`.

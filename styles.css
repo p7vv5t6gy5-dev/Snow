@@ -1,4 +1,4 @@
-/* Layout is shared; each resort restyles it through [data-r] rules below. */
+/* Shared layout. Each resort restyles it through its theme in config.js. */
 :root{--bg:#fff;--ink:#111;--mute:#555;--rad:8px;--seg-bg:#ececec;--seg-on-bg:#111;--seg-on-fg:#fff;--seg-off-fg:#111;
   --font:'Noto Sans JP',system-ui,sans-serif;--head:var(--font);--num:var(--font);--bar:#111;--bar-hi:#1f8fd6;--accent:#6fd3ff}
 *{box-sizing:border-box;min-width:0}
@@ -114,75 +114,4 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--bar-hi);outline-off
 .sheet .btns button.pri{background:#111;color:#fff}
 .sheet .hint{font-size:13px;color:#666;margin:10px 0 0}
 
-/* ---------- Rusutsu: Japanese resort signage ---------- */
-[data-r=rusutsu]{--accent:#6fd3ff}
-[data-r=rusutsu] .pick{border-radius:22px}
-
-/* ---------- Niseko: Niseko United orange ---------- */
-[data-r=niseko]{--bg:#efedea;--ink:#141414;--mute:#5c5753;--rad:0px;--seg-bg:#dcd9d5;--seg-on-bg:#141414;--seg-on-fg:#fff;--seg-off-fg:#141414;
-  --font:'Oswald','Noto Sans JP',sans-serif;--head:var(--font);--num:'Oswald',sans-serif;--bar:#141414;--bar-hi:#ff5000;--accent:#ff6a1f}
-[data-r=niseko] .hdr{background:repeating-radial-gradient(circle at 100% 100%,#ff5000 0 12px,#ec4a00 12px 14px);color:#141414;padding:10px 12px;border:0}
-[data-r=niseko] .hdr h1{font-weight:700}
-[data-r=niseko] .pick{border-radius:0}
-[data-r=niseko] .seg button[aria-selected=true]{box-shadow:inset 0 -4px 0 #ff5000}
-[data-r=niseko] .seg button{font-weight:700}
-[data-r=niseko] .board{background:#141414}
-[data-r=niseko] .box{border:0;background:#fff}
-[data-r=niseko] .tabbar{border-radius:0;background:#141414}
-[data-r=niseko] .tabbar button{border-radius:0}
-[data-r=niseko] .tabbar button[aria-pressed=true]{background:#ff5000;color:#141414}
-[data-r=niseko] .sign.open{background:#ff5000;color:#141414}
-[data-r=niseko] .sign.part{background:#fff;color:#141414;border:2px solid #141414}
-[data-r=niseko] .sign.closed{background:#141414;color:#ff6a1f}
-
-/* ---------- Kiroro: Japanese blue road signs ---------- */
-[data-r=kiroro]{--bg:#f4f7fb;--ink:#0b3d91;--mute:#4a5d80;--rad:6px;--seg-bg:#dde5f2;--seg-on-bg:#0b4ea2;--seg-on-fg:#fff;--seg-off-fg:#0b3d91;
-  --font:'Zen Kaku Gothic New',sans-serif;--head:var(--font);--num:var(--font);--bar:#0b4ea2;--bar-hi:#00a0e9;--accent:#fff}
-[data-r=kiroro] .hdr,[data-r=kiroro] .board{background:#0b4ea2;color:#fff;border-radius:8px;border:0;box-shadow:inset 0 0 0 3px #0b4ea2,inset 0 0 0 5px #fff}
-[data-r=kiroro] .hdr{padding:10px 12px}
-[data-r=kiroro] .board .big b{font-weight:900}
-[data-r=kiroro] .pick{border-radius:6px}
-[data-r=kiroro] .box{background:#fff;border-color:#0b4ea2}
-[data-r=kiroro] .tabbar{background:#0b4ea2;border-radius:8px;box-shadow:inset 0 0 0 2px #fff}
-[data-r=kiroro] .tabbar button{border-radius:5px}
-[data-r=kiroro] .tabbar button[aria-pressed=true]{color:#0b4ea2}
-[data-r=kiroro] .sign.open{background:#0b4ea2}[data-r=kiroro] .sign.part{background:#fff;color:#0b4ea2;border:2px solid #0b4ea2}
-
-/* ---------- Zao Onsen: onsen-town indigo and vermilion ---------- */
-[data-r=zao]{--bg:#fff;--ink:#1c2b4a;--mute:#5a6478;--rad:2px;--seg-bg:#e6e9f0;--seg-on-bg:#1c2b4a;--seg-on-fg:#fff;--seg-off-fg:#1c2b4a;
-  --head:'Zen Old Mincho',serif;--num:'Zen Old Mincho',serif;--bar:#1c2b4a;--bar-hi:#c8372d;--accent:#fff}
-[data-r=zao] .hdr{border-bottom:6px double #1c2b4a}
-[data-r=zao] .pick{border:0;border-radius:2px;background:#c8372d;color:#fff}
-[data-r=zao] .board{background:#1c2b4a;border-left:6px solid #c8372d}
-[data-r=zao] .board .big b{font-weight:900}
-[data-r=zao] .box{border-width:1px}
-[data-r=zao] .tabbar{background:#1c2b4a;border-radius:4px}
-[data-r=zao] .tabbar button{border-radius:2px}
-[data-r=zao] .tabbar button[aria-pressed=true]{background:#c8372d;color:#fff}
-[data-r=zao] .sign.open{background:#1c2b4a}[data-r=zao] .sign.part{background:#fff;color:#c8372d;border:2px solid #c8372d}[data-r=zao] .sign.closed{background:#c8372d}
-
-/* ---------- Cardrona: NZ conservation track signs ---------- */
-[data-r=cardrona]{--bg:#f1f4ef;--ink:#1f4d36;--mute:#4f6458;--rad:10px;--seg-bg:#dde5dc;--seg-on-bg:#1f4d36;--seg-on-fg:#f4c430;--seg-off-fg:#1f4d36;
-  --font:'Archivo',sans-serif;--head:var(--font);--num:var(--font);--bar:#1f4d36;--bar-hi:#d9a400;--accent:#f4c430}
-[data-r=cardrona] .hdr{background:#1f4d36;color:#f4c430;border-radius:12px;padding:10px 12px;border:0}
-[data-r=cardrona] .hdr h1{font-weight:800}
-[data-r=cardrona] .board{background:#1f4d36;color:#f4c430}
-[data-r=cardrona] .board .big b{font-weight:800}
-[data-r=cardrona] .box{background:#fff;border:0}
-[data-r=cardrona] .tabbar{background:#1f4d36}
-[data-r=cardrona] .tabbar button{color:#f4c430}
-[data-r=cardrona] .tabbar button[aria-pressed=true]{background:#f4c430;color:#1f4d36}
-[data-r=cardrona] .sign.open{background:#1f4d36;color:#f4c430}[data-r=cardrona] .sign.closed,[data-r=cardrona] .sign.part{background:#f4c430;color:#1f4d36}
-
-/* ---------- Perisher: Australian green road signs ---------- */
-[data-r=perisher]{--bg:#fff;--ink:#0d2b1f;--mute:#4a5a52;--rad:6px;--seg-bg:#e5ece8;--seg-on-bg:#00653a;--seg-on-fg:#fff;--seg-off-fg:#0d2b1f;
-  --font:'Overpass',sans-serif;--head:var(--font);--num:var(--font);--bar:#00653a;--bar-hi:#c99f00;--accent:#fff}
-[data-r=perisher] .hdr,[data-r=perisher] .board{background:#00653a;color:#fff;border-radius:8px;border:0;box-shadow:inset 0 0 0 3px #00653a,inset 0 0 0 5px #fff}
-[data-r=perisher] .hdr{padding:10px 12px}
-[data-r=perisher] .hdr h1,[data-r=perisher] .board .big b{font-weight:800}
-[data-r=perisher] .pick{border-radius:6px}
-[data-r=perisher] .box{border-width:3px}
-[data-r=perisher] .tabbar{background:#00653a;border-radius:8px;box-shadow:inset 0 0 0 2px #fff}
-[data-r=perisher] .tabbar button{border-radius:5px}
-[data-r=perisher] .tabbar button[aria-pressed=true]{color:#00653a}
-[data-r=perisher] .sign.open{background:#00653a}[data-r=perisher] .sign.part,[data-r=perisher] .sign.closed{background:#f6c700;color:#111;border:2px solid #111}
+/* Each resort's colours, fonts and sign styles live in config.js (theme). */

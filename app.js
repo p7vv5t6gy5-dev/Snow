@@ -1,13 +1,26 @@
 {
 const R = window.RESORTS, LANG = window.LABELS;
-const SIGNS = {
-  "ja": { open: ["営業中", "OPEN"], part: ["一部営業", "PARTIAL"], closed: ["運休", "CLOSED"] },
-  "en-ja": { open: ["OPEN", "営業中"], part: ["PARTIAL", "一部営業"], closed: ["CLOSED", "クローズ"] },
-  "en-mi": { open: ["OPEN", "KUA TUWHERA"], part: ["PARTIAL", ""], closed: ["CLOSED", "KUA KATI"] },
-  "en": { open: ["OPEN", ""], part: ["PART OPEN", ""], closed: ["CLOSED", ""] }
-};
-const CHIP = { rusutsu: "#111111", niseko: "#ff5000", kiroro: "#0b4ea2", zao: "#1c2b4a", cardrona: "#1f4d36", perisher: "#00653a" };
-const BG = { rusutsu: "#ffffff", niseko: "#efedea", kiroro: "#f4f7fb", zao: "#ffffff", cardrona: "#f1f4ef", perisher: "#ffffff" };
+const theme = r => r.theme || {};
+
+/* Build each resort's look from its theme in config.js. */
+(function applyThemes() {
+  const fams = new Set(["Noto Sans JP:wght@400;500;700;900"]);
+  let css = "";
+  for (const r of R) {
+    const t = theme(r), scope = '[data-r="' + r.id + '"]';
+    (t.fonts || []).forEach(f => fams.add(f));
+    const vars = Object.entries(t.vars || {}).map(([k, v]) => "--" + k + ":" + v).join(";");
+    if (vars) css += scope + "{" + vars + "}\n";
+    for (const [sel, decl] of Object.entries(t.rules || {}))
+      css += sel.split(",").map(x => scope + " " + x.trim()).join(",") + "{" + decl + "}\n";
+  }
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "https://fonts.googleapis.com/css2?" + [...fams].map(f => "family=" + f.replace(/ /g, "+")).join("&") + "&display=swap";
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.append(link, style);
+})();
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -87,7 +100,7 @@ function ytId(r, a) { return (CAMIDS[r.id] && CAMIDS[r.id][a.id]) || a.cam.id; }
 function snapList(r, a) { return ((SNAPS[r.id] || {})[a.id] || []).slice().sort((x, y) => y.t.localeCompare(x.t)).slice(0, 24); }
 
 function camBox(r, a, opts = {}) {
-  const c = a.cam, rep = reportFor(r, a), sk = rep && statusKey(rep.status), sg = sk && SIGNS[r.lang][sk];
+  const c = a.cam, rep = reportFor(r, a), sk = rep && statusKey(rep.status), sg = sk && LANG[r.lang].signs[sk];
   const sign = sg ? `<div class="sign ${sk}">${esc(sg[0])}<span>${esc(sg[1])}</span></div>` : "";
   const clock = fmt(r, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const hr = localHour(r), dark = hr < 6 || hr >= 18;
@@ -139,7 +152,8 @@ function countdown(r) {
 
 function snowView(r, w) {
   const a = area(), l = L(), rep = reportFor(r, a);
-  let n72 = "–", bars = "", dlab = "", stats = ["–", "–", "–", "–"], estNew = false, estTemp = false;
+  let n72 = "–", bars = "", dlab = "", estNew = false, estTemp = false;
+  let stats = rep ? [r0(rep.base_cm), r0(rep.new_24h_cm), rep.temp_c == null ? "–" : r0(rep.temp_c) + "°", "–"] : ["–", "–", "–", "–"];
   if (w && w.top) {
     const t = w.top, h = t.hourly, i = idxNow(h, t.current), d = t.daily;
     n72 = r0(sum(h.snowfall, i, i + 72));
@@ -186,7 +200,7 @@ function sheet() {
   if (S.sheet === "resorts") {
     return `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-label="Resorts"><div class="grab"></div>
       <div class="row"><h2>Resorts</h2><button class="done" data-act="close">Done</button></div>` +
-      R.map(r => `<button class="rs" aria-current="${r.id === S.rid}" data-resort="${r.id}"><span class="cc" style="background:${CHIP[r.id] || "#111"}">${esc(r.cc)}</span><span class="nm"><b>${esc(r.label)}</b><span>${esc(r.sub)}</span></span></button>`).join("") +
+      R.map(r => `<button class="rs" aria-current="${r.id === S.rid}" data-resort="${r.id}"><span class="cc" style="background:${esc(theme(r).chip || "#111")}">${esc(r.cc)}</span><span class="nm"><b>${esc(r.label)}</b><span>${esc(r.sub)}</span></span></button>`).join("") +
       `<p class="hint">More resorts can be added in config.js. See the README.</p></div></div>`;
   }
   if (S.sheet === "trip") {
@@ -205,7 +219,7 @@ function render() {
   const r = res(), w = WX[r.id], l = L();
   document.documentElement.dataset.r = r.id;
   document.documentElement.lang = r.lang === "ja" ? "ja" : "en";
-  document.querySelector('meta[name="theme-color"]').content = BG[r.id] || "#fff";
+  document.querySelector('meta[name="theme-color"]').content = (theme(r).vars || {}).bg || "#ffffff";
   const playing = S.playing && S.view === "snow" && document.querySelector("#app iframe");
   if (!playing) $("app").innerHTML = S.view === "cams" ? camsView(r) : S.view === "hourly" ? hourlyView(r, w) : snowView(r, w);
   $("tabbar").innerHTML = ["snow", "cams", "hourly"].map((v, k) => `<button aria-pressed="${S.view === v}" data-view="${v}"><b>${esc(l.tabs[k][0])}</b>${l.tabs[k][1] ? `<span>${esc(l.tabs[k][1])}</span>` : ""}</button>`).join("");
