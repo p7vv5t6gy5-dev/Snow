@@ -201,29 +201,28 @@ const LIFT_ST = {
   op: ["運転中", "OPERATING", "#1f9d55"], slow: ["減速運転", "SLOWED", "#e09a00"], standby: ["待機中", "STANDBY", "#6b4fbb"],
   susp: ["一時運休", "SUSPENDED", "#a0522d"], cl: ["運休", "CLOSED", "#d7261e"], none: ["情報なし", "NO DATA", "#8a949c"]
 };
-const LEVEL = { beginner: ["g", "初級"], intermediate: ["r", "中級"], advanced: ["b", "上級"], expert: ["b", "最上級"] };
+const LEVEL = { "初級": ["g", "Beginner"], "中級": ["r", "Intermediate"], "上級": ["b", "Advanced"], "最上級": ["b", "Expert"] };
 const TCOL = { g: "#1f9d55", r: "#d7261e", b: "#111111" };
-const liftKey = s => !s ? "none" : /slow/i.test(s) ? "slow" : /standby/i.test(s) ? "standby" : /suspend/i.test(s) ? "susp" : /^operat/i.test(s) ? "op" : /closed/i.test(s) ? "cl" : "none";
-const zoneJp = z => ({ upper: "上部", middle: "中部", lower: "下部" })[z.toLowerCase().replace(/ zone/, "").trim()] || z;
-const nameMatch = (site, en) => { site = site.toLowerCase(); en = en.toLowerCase(); return site === en || site.startsWith(en + " -") || site.startsWith(en + " –"); };
+// The resort's status data is Japanese
+const liftKey = s => !s ? "none" : /減速/.test(s) ? "slow" : /待機/.test(s) ? "standby" : /一時/.test(s) ? "susp" : /運転/.test(s) ? "op" : /運休|終了|停止/.test(s) ? "cl" : "none";
+const isOpen = t => /オープン|open/i.test(t.stat) && !/クローズ|closed/i.test(t.stat);
 
 function mapData(r) {
   const M = window.MAPS[r.id], rep = REPORTS[r.report || r.id] || {};
-  const siteLifts = rep.lifts || [], siteTrails = rep.trails || [];
+  const rl = rep.lifts || [], rt = rep.trails || [];
   const lifts = M.lifts.map(([id, jp, en, m, g, x1, y1, x2, y2]) => {
-    const st = siteLifts.find(z => z.name.toLowerCase() === en.toLowerCase());
-    return { id, jp, en, m, g, x1, y1, x2, y2, k: liftKey(st && st.status), hours: (st && st.hours) || "" };
+    const st = rl.find(z => z.k === id);
+    return { id, jp, en, m, g, x1, y1, x2, y2, k: liftKey(st && st.stat), hours: (st && st.hours) || "" };
   });
-  const trails = M.trails.map(([id, jp, en, m, c, pts]) => {
-    const hits = siteTrails.filter(t => nameMatch(t.name, en));
-    const lv = hits.length && LEVEL[String(hits[0].level).toLowerCase()];
-    return { id, jp, en, m, pts, c: lv ? lv[0] : c, known: hits.length > 0, open: hits.some(t => /open/i.test(t.status) && !/closed/i.test(t.status)) };
+  const trails = M.trails.map(([id, keys, jp, en, m, c, pts]) => {
+    const hits = rt.filter(t => keys.includes(t.k)), lv = hits.length && LEVEL[hits[0].lv];
+    return { id, keys, jp, en, m, pts, c: lv ? lv[0] : c, known: hits.length > 0, open: hits.some(isOpen) };
   });
-  // List rows for trails: the status page's own list when we have it, else the map's
-  const rows = siteTrails.length ? siteTrails.map((t, k) => {
-    const mt = trails.find(x => nameMatch(t.name, x.en)), lv = LEVEL[String(t.level).toLowerCase()];
-    return { key: "s" + k, name: t.name, jp: mt ? mt.jp + (t.name.includes(" - ") ? " " + zoneJp(t.name.split(" - ")[1]) : "") : "", m: M.mountains[t.mountain.toLowerCase()] || "other",
-      c: lv ? lv[0] : mt ? mt.c : "r", lvJp: lv ? lv[1] : "", lvEn: t.level, open: /open/i.test(t.status) && !/closed/i.test(t.status), known: true, map: mt };
+  // List rows: every run in the resort's data when we have it, else the ones on the map
+  const rows = rt.length ? rt.map(t => {
+    const lv = LEVEL[t.lv];
+    return { key: t.k, name: (M.names || {})[t.k] || "", jp: String(t.nm).replace(/コース/g, ""), m: t.mt, c: lv ? lv[0] : "r", lvJp: t.lv || "", lvEn: lv ? lv[1] : "",
+      open: isOpen(t), known: true, map: trails.find(x => x.keys.includes(t.k)) };
   }) : trails.map(t => ({ key: t.id, name: t.en, jp: t.jp, m: t.m, c: t.c, lvJp: "", lvEn: "", open: false, known: false, map: t }));
   return { M, rep, lifts, trails, rows };
 }
@@ -265,7 +264,7 @@ function mapView(r) {
   const sign = (jp, en, bg) => `<div class="msign" style="background:${bg}">${esc(jp)}<span>${esc(en)}</span></div>`;
   const pane = mode === "lifts"
     ? `<div><b>${esc(selL.jp)}</b><span>${esc(selL.en)} · ${selL.g ? "gondola" : "chairlift"}</span></div><div class="r">${sign(LIFT_ST[selL.k][0], LIFT_ST[selL.k][1], LIFT_ST[selL.k][2])}<i>${esc((selL.hours || "--:-- – --:--").replace("-", "–"))}</i></div>`
-    : selR ? `<div><b>${esc(selR.jp || selR.name)}</b><span>${esc(selR.name)}${selR.lvEn ? " · " + esc(selR.lvEn) : ""}</span></div><div class="r">${selR.known ? sign(selR.open ? "滑走可" : "クローズ", selR.open ? "OPEN" : "CLOSED", selR.open ? "#1f9d55" : "#d7261e") : sign("情報なし", "NO DATA", "#8a949c")}<i>${esc(selR.lvJp)}</i></div>` : "";
+    : selR ? `<div><b>${esc(selR.jp || selR.name)}</b><span>${esc([selR.jp ? selR.name : "", selR.lvEn].filter(Boolean).join(" · "))}</span></div><div class="r">${selR.known ? sign(selR.open ? "滑走可" : "クローズ", selR.open ? "OPEN" : "CLOSED", selR.open ? "#1f9d55" : "#d7261e") : sign("情報なし", "NO DATA", "#8a949c")}<i>${esc(selR.lvJp)}</i></div>` : "";
 
   const shape = (c, open) => `<span class="lv lv-${c}" style="opacity:${open ? 1 : .35}"></span>`;
   const list = mode === "lifts"
