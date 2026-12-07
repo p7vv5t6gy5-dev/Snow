@@ -115,3 +115,35 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--bar-hi);outline-off
 .sheet .hint{font-size:13px;color:#666;margin:10px 0 0}
 
 /* Each resort's colours, fonts and sign styles live in config.js (theme). */
+
+/* trail map (shared by every resort with a map in maps.js) */
+.mcount{display:flex;justify-content:flex-end;gap:14px;margin-top:6px;font-size:10px;font-weight:700;color:var(--mute)}
+.mcount b{font:400 20px/1 var(--num);color:var(--ink);margin-right:1px}
+.mapbox{position:relative;height:300px;margin-top:6px;border-radius:var(--rad);overflow:hidden;background:linear-gradient(180deg,#c9d8e4 0%,#e3ebf1 55%);touch-action:pan-y}
+.maplayer{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.maplayer svg{position:absolute;inset:0}
+.lift{position:absolute;height:18px;margin-top:-9px;padding:0;border:0;transform-origin:0 50%}
+.stn{position:absolute;width:6px;height:6px;border:1.5px solid #fff;box-sizing:content-box;pointer-events:none}
+.maplab{position:absolute;width:80px;pointer-events:none;font-size:11px;font-weight:900;line-height:1.1;color:#111;text-shadow:0 0 4px #fff,0 0 4px #fff;transition:opacity .2s}
+.maplab span{display:block;font:10px/1 'DotGothic16',monospace;margin-top:1px}
+.maplab.small{text-align:center;font-size:9px;font-weight:700;color:#222}
+.maptag{position:absolute;background:#111;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:3px;white-space:nowrap;pointer-events:none}
+.legend{position:absolute;left:8px;right:8px;bottom:6px;display:flex;justify-content:space-between;gap:6px;background:#ffffffe6;border-radius:6px;padding:5px 8px;font-size:10px;font-weight:700;color:#222;font-family:'Noto Sans JP',sans-serif}
+.legend i{display:inline-block;vertical-align:middle;margin-right:4px}
+.lv{display:inline-block;width:10px;height:10px;flex:none;margin-right:4px;vertical-align:-1px}
+.lv-g{background:#1f9d55;border-radius:5px}.lv-r{background:#d7261e}.lv-b{background:#111;transform:rotate(45deg);width:8px;height:8px;margin:0 5px 0 1px}
+.mpane{margin-top:8px;background:#101418;color:#f5f5f0;border-radius:var(--rad);padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:58px}
+.mpane b{display:block;font-size:16px;font-weight:900;line-height:1.2}
+.mpane span{font-size:12px;color:#9aa3ab}
+.mpane .r{text-align:right;flex:none}
+.mpane i{display:block;font:normal 13px 'DotGothic16',monospace;margin-top:4px;color:#6fd3ff}
+.msign{display:inline-block;min-width:64px;text-align:center;border-radius:4px;padding:3px 8px;font-size:13px;font-weight:900;line-height:1.2;color:#fff}
+.msign span{display:block;font-size:9px;font-weight:700;letter-spacing:1px;color:#fff}
+.mtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:8px;border-bottom:3px solid var(--ink)}
+.mtabs button{min-height:44px;border:0;border-radius:var(--rad) var(--rad) 0 0;background:var(--seg-bg);color:var(--ink);font-weight:900;font-size:13px}
+.mtabs button[aria-selected=true]{background:var(--seg-on-bg);color:var(--seg-on-fg)}
+.mrow{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 6px;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);background:transparent;text-align:left}
+.mrow[aria-current=true]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mrow .nm{flex:1;line-height:1.15}.mrow .nm b{display:block;font-size:14px}.mrow .nm small{font-size:11px;color:var(--mute)}
+.mrow .rt{font:13px var(--num);white-space:nowrap}
+.ldot{width:12px;height:12px;border-radius:6px;flex:none;box-sizing:border-box}

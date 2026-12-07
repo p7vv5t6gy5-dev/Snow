@@ -7,6 +7,7 @@ A phone app for snow conditions at Rusutsu, Niseko, Kiroro, Zao Onsen, Cardrona 
 - **Live cams** for each area, with the last 24 hours of hourly snapshots underneath (tap one to view it).
 - **Resort report** for Rusutsu: base depth, new snow, temperature, snow quality and run status, from rusutsu.com.
 - **Forecast** for every resort from Open-Meteo: 72-hour snowfall, a 7-day chart and a 48-hour hourly view.
+- **Trail map** for Rusutsu: lifts and runs drawn on a map of the three mountains, coloured by live status from rusutsu.com, with lift hours and run difficulty. Maps live in `maps.js`; a resort without one simply has no Map tab.
 - **Trip countdown.** Rusutsu is set to 1 February 2027. Add trips for the other resorts in the app; these are saved per phone.
 
 | Resort | Cams | Snapshots | Resort report |

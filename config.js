@@ -214,19 +214,19 @@ window.RESORTS = [
 
 // Labels by language style. Each resort's `lang` picks one.
 window.LABELS = {
-  "ja": { cd: "まで\nDAYS TO GO", hist: "過去の様子 PAST HOURS", n72: "72時間 降雪\nNEXT 72 H", fc: "降雪予報 SNOW FORECAST",
+  "ja": { mapTab: ["マップ", "MAP"],  cd: "まで\nDAYS TO GO", hist: "過去の様子 PAST HOURS", n72: "72時間 降雪\nNEXT 72 H", fc: "降雪予報 SNOW FORECAST",
     stats: ["積雪 Base", "新雪 24h", "気温 Temp", "突風 Gusts"], tabs: [["情報", "SNOW"], ["カメラ", "CAMS"], ["時間別", "HOURLY"]],
     dayA: ["日", "月", "火", "水", "木", "金", "土"], dayB: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"], days: "日",
     signs: { open: ["営業中", "OPEN"], part: ["一部営業", "PARTIAL"], closed: ["運休", "CLOSED"] } },
-  "en-ja": { cd: " TRIP\nあと何日", hist: "PAST HOURS · 過去の様子", n72: "NEXT 72 H\n72時間 降雪", fc: "SNOW FORECAST · 降雪予報",
+  "en-ja": { mapTab: ["MAP", "マップ"],  cd: " TRIP\nあと何日", hist: "PAST HOURS · 過去の様子", n72: "NEXT 72 H\n72時間 降雪", fc: "SNOW FORECAST · 降雪予報",
     stats: ["BASE 積雪", "NEW 新雪", "TEMP 気温", "GUSTS 突風"], tabs: [["SNOW", "雪"], ["CAMS", "カメラ"], ["HOURLY", "時間別"]],
     dayA: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"], dayB: ["日", "月", "火", "水", "木", "金", "土"], days: "DAYS",
     signs: { open: ["OPEN", "営業中"], part: ["PARTIAL", "一部営業"], closed: ["CLOSED", "クローズ"] } },
-  "en-mi": { cd: " trip\nDAYS TO GO", hist: "Past hours · Ngā hāora", n72: "Next 72 h\nHukarere · snow", fc: "Matapae · Snow forecast",
+  "en-mi": { mapTab: ["Map", "MAHERE"],  cd: " trip\nDAYS TO GO", hist: "Past hours · Ngā hāora", n72: "Next 72 h\nHukarere · snow", fc: "Matapae · Snow forecast",
     stats: ["Base", "New 24h", "Pāmahana", "Hau · gusts"], tabs: [["Snow", "HUKARERE"], ["Cams", "KĀMERA"], ["Hourly", "HĀORA"]],
     dayA: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"], dayB: ["Rātapu", "Rāhina", "Rātū", "Rāapa", "Rāpare", "Rāmere", "Rāhoroi"], days: "days",
     signs: { open: ["OPEN", "KUA TUWHERA"], part: ["PARTIAL", ""], closed: ["CLOSED", "KUA KATI"] } },
-  "en": { cd: " trip\nDAYS TO GO", hist: "PAST HOURS", n72: "NEXT 72 H\nSNOWFALL", fc: "SNOW FORECAST",
+  "en": { mapTab: ["Map", ""],  cd: " trip\nDAYS TO GO", hist: "PAST HOURS", n72: "NEXT 72 H\nSNOWFALL", fc: "SNOW FORECAST",
     stats: ["BASE", "NEW 24H", "TEMP", "GUSTS"], tabs: [["Snow", ""], ["Cams", ""], ["Hourly", ""]],
     dayA: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"], dayB: ["", "", "", "", "", "", ""], days: "days",
     signs: { open: ["OPEN", ""], part: ["PART OPEN", ""], closed: ["CLOSED", ""] } }
