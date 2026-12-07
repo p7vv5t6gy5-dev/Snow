@@ -32,7 +32,10 @@ SNAP_WIDTH = 640
 
 
 def get(url, timeout=30):
-    req = urllib.request.Request(url, headers=UA)
+    headers = dict(UA)
+    if "ajax" in url:  # the resort's own page asks for this data the same way
+        headers.update({"X-Requested-With": "XMLHttpRequest", "Referer": "https://rusutsu.com/en/lift-and-trail-status/"})
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
@@ -116,39 +119,32 @@ def parse_rusutsu(html):
     return rep
 
 
-LIFT_STATUSES = {"Operating", "Operating Slowed", "Standby", "Operation Temporarily Suspended", "Closed"}
-TRAIL_MOUNTAINS = {"West Mt.", "East Mt.", "Mt. Isola", "Terrain Parks", "Kids Parks"}
-TRAIL_END = {"Parking", "Rusutsu Trail - Summer Season"}
-HOURS = re.compile(r"^[\d-]{2}:[\d-]{2}\s*-\s*[\d-]{2}:[\d-]{2}$")
+LIFT_DATA = "https://rusutsu.com/assets/partial/ajax/trail-and-lift/get-front.php"
 
 
-def parse_rusutsu_lifts(html):
-    """Lift status (with today's hours) and trail status (with level) from the
-    Trail & Lift Status page."""
-    p = TextTokens()
-    p.feed(html)
-    toks = p.tokens
-    i, j = toks.index("LIFT STATUS"), toks.index("TRAIL STATUS")
-    out = {"as_of": None, "lifts": [], "trails": []}
-    for k in range(i, j):
-        t = toks[k]
-        if t.startswith("As of") and not out["as_of"]:
-            out["as_of"] = t[5:].strip()
-        elif k + 1 < j and toks[k + 1] in LIFT_STATUSES and t not in LIFT_STATUSES and not t.startswith(("As of", "Scheduled")):
-            hours = toks[k + 2] if k + 2 < j and HOURS.match(toks[k + 2]) else ""
-            out["lifts"].append({"name": t, "status": toks[k + 1], "hours": "" if hours.startswith("--") else hours.replace(" ", "")})
-    mountain = None
-    for k in range(j, len(toks) - 2):
-        t = toks[k]
-        if t in TRAIL_END:
-            break
-        if t in TRAIL_MOUNTAINS:
-            mountain = t
-        elif mountain and re.fullmatch(r"(?i).*(open|closed).*", toks[k + 1]) and t not in ("Trails", "Operating Status", "Level") and len(toks[k + 1]) < 30:
-            out["trails"].append({"name": t, "mountain": mountain, "status": toks[k + 1], "level": toks[k + 2]})
-    if not out["lifts"]:
-        raise ValueError("no lifts parsed")
-    return out
+def parse_rusutsu_lifts(raw):
+    """Lift and trail status from the JSON the resort's status page loads.
+    Lifts: key, Japanese name, status, today's hours. Trails: key, name, status, level, mountain."""
+    j = json.loads(raw)
+    lifts = []
+    for l in j["lift"]:
+        sh, sm, eh, em = (str(l.get(x, "")) for x in ("sh", "sm", "eh", "em"))
+        hours = f"{int(sh)}:{sm.zfill(2)}–{int(eh)}:{em.zfill(2)}" if sh.isdigit() and int(sh) > 0 else ""
+        lifts.append({"k": l["k"], "nm": l["nm"], "stat": l["stat"], "hours": hours})
+    trails = []
+    for mt, rows in j["trail"].items():
+        if mt in ("parking", "trail"):  # car parks and the summer hiking trail
+            continue
+        for t in rows:
+            trails.append({"k": t["k"], "nm": t["nm"], "stat": t["stat"], "lv": t["lv"] if isinstance(t["lv"], str) else "", "mt": mt})
+    as_of = None
+    try:
+        as_of = datetime.fromtimestamp(int(j["other"]["update"]), ZoneInfo("Asia/Tokyo")).strftime("%-d %b %H:%M JST")
+    except (KeyError, ValueError, TypeError):
+        pass
+    if not lifts:
+        raise ValueError("no lifts in data")
+    return {"as_of": as_of, "lifts": lifts, "trails": trails}
 
 
 def update_reports():
@@ -160,7 +156,7 @@ def update_reports():
     except Exception as e:  # keep the last good report
         print("Rusutsu report failed:", e)
     try:
-        lt = parse_rusutsu_lifts(get("https://rusutsu.com/en/lift-and-trail-status/").decode("utf-8", "replace"))
+        lt = parse_rusutsu_lifts(get(LIFT_DATA).decode("utf-8", "replace"))
         rus.update({"lifts_as_of": lt["as_of"], "lifts": lt["lifts"], "trails": lt["trails"]})
         print("Rusutsu lifts:", len(lt["lifts"]), "trails:", len(lt["trails"]))
     except Exception as e:
