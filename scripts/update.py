@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "state"
 SITE = ROOT / "_site"
-STATIC = ["index.html", "app.js", "config.js", "styles.css", "manifest.webmanifest", "icon-180.png", "icon-512.png"]
+STATIC = ["index.html", "app.js", "config.js", "maps.js", "styles.css", "manifest.webmanifest", "icon-180.png", "icon-512.png"]
 UA = {"User-Agent": "Mozilla/5.0 (personal snow dashboard)"}
 KEEP_HOURS = 24
 SNAP_WIDTH = 640
@@ -116,13 +116,56 @@ def parse_rusutsu(html):
     return rep
 
 
+LIFT_STATUSES = {"Operating", "Operating Slowed", "Standby", "Operation Temporarily Suspended", "Closed"}
+TRAIL_MOUNTAINS = {"West Mt.", "East Mt.", "Mt. Isola", "Terrain Parks", "Kids Parks"}
+TRAIL_END = {"Parking", "Rusutsu Trail - Summer Season"}
+HOURS = re.compile(r"^[\d-]{2}:[\d-]{2}\s*-\s*[\d-]{2}:[\d-]{2}$")
+
+
+def parse_rusutsu_lifts(html):
+    """Lift status (with today's hours) and trail status (with level) from the
+    Trail & Lift Status page."""
+    p = TextTokens()
+    p.feed(html)
+    toks = p.tokens
+    i, j = toks.index("LIFT STATUS"), toks.index("TRAIL STATUS")
+    out = {"as_of": None, "lifts": [], "trails": []}
+    for k in range(i, j):
+        t = toks[k]
+        if t.startswith("As of") and not out["as_of"]:
+            out["as_of"] = t[5:].strip()
+        elif k + 1 < j and toks[k + 1] in LIFT_STATUSES and t not in LIFT_STATUSES and not t.startswith(("As of", "Scheduled")):
+            hours = toks[k + 2] if k + 2 < j and HOURS.match(toks[k + 2]) else ""
+            out["lifts"].append({"name": t, "status": toks[k + 1], "hours": "" if hours.startswith("--") else hours.replace(" ", "")})
+    mountain = None
+    for k in range(j, len(toks) - 2):
+        t = toks[k]
+        if t in TRAIL_END:
+            break
+        if t in TRAIL_MOUNTAINS:
+            mountain = t
+        elif mountain and re.fullmatch(r"(?i).*(open|closed).*", toks[k + 1]) and t not in ("Trails", "Operating Status", "Level") and len(toks[k + 1]) < 30:
+            out["trails"].append({"name": t, "mountain": mountain, "status": toks[k + 1], "level": toks[k + 2]})
+    if not out["lifts"]:
+        raise ValueError("no lifts parsed")
+    return out
+
+
 def update_reports():
     reports = load("reports.json", {})
+    rus = reports.get("rusutsu", {})
     try:
-        reports["rusutsu"] = parse_rusutsu(get("https://rusutsu.com/en/live-mountain-cams/").decode("utf-8", "replace"))
-        print("Rusutsu report:", reports["rusutsu"]["updated"])
+        rus.update(parse_rusutsu(get("https://rusutsu.com/en/live-mountain-cams/").decode("utf-8", "replace")))
+        print("Rusutsu report:", rus["updated"])
     except Exception as e:  # keep the last good report
         print("Rusutsu report failed:", e)
+    try:
+        lt = parse_rusutsu_lifts(get("https://rusutsu.com/en/lift-and-trail-status/").decode("utf-8", "replace"))
+        rus.update({"lifts_as_of": lt["as_of"], "lifts": lt["lifts"], "trails": lt["trails"]})
+        print("Rusutsu lifts:", len(lt["lifts"]), "trails:", len(lt["trails"]))
+    except Exception as e:
+        print("Rusutsu lifts failed:", e)
+    reports["rusutsu"] = rus
     save("reports.json", reports)
     return reports
 
