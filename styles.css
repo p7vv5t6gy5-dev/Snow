@@ -123,6 +123,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--bar-hi);outline-off
 .maplayer{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .45s cubic-bezier(.3,.7,.2,1)}
 .maplayer svg{position:absolute;inset:0}
 .lift{position:absolute;height:18px;margin-top:-9px;padding:0;border:0;transform-origin:0 50%}
+.lift.run{animation:chairs 1.6s linear infinite}.lift.run.gon{animation-duration:2.6s}.lift.run.slow{animation-duration:5s}
+@keyframes chairs{from{background-position:0 50%,0 50%}to{background-position:var(--p) 50%,0 50%}}
+.liftsel{position:absolute;height:11px;margin-top:-5.5px;background:#111;border-radius:6px;transform-origin:0 50%;pointer-events:none;opacity:.85}
+.lgrun{width:22px;height:5px;--p:10px;background:repeating-linear-gradient(90deg,#1f5fbf 0 3px,transparent 3px 10px) 0 50%/10px 5px repeat-x,linear-gradient(#1f5fbf,#1f5fbf) center/100% 1.5px no-repeat;animation:chairs 1.6s linear infinite}
 .stn{position:absolute;width:6px;height:6px;border:1.5px solid #fff;box-sizing:content-box;pointer-events:none}
 .maplab{position:absolute;width:80px;pointer-events:none;font-size:11px;font-weight:900;line-height:1.1;color:#111;text-shadow:0 0 4px #fff,0 0 4px #fff;transition:opacity .2s}
 .maplab span{display:block;font:10px/1 'DotGothic16',monospace;margin-top:1px}

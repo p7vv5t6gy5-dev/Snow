@@ -198,7 +198,7 @@ function hourlyView(r, w) {
 
 /* ---------- trail map ---------- */
 const LIFT_ST = {
-  op: ["運転中", "OPERATING", "#1f9d55"], slow: ["減速運転", "SLOWED", "#e09a00"], standby: ["待機中", "STANDBY", "#6b4fbb"],
+  op: ["運転中", "OPERATING", "#1f5fbf"], slow: ["減速運転", "SLOWED", "#e09a00"], standby: ["待機中", "STANDBY", "#6b4fbb"],
   susp: ["一時運休", "SUSPENDED", "#a0522d"], cl: ["運休", "CLOSED", "#d7261e"], none: ["情報なし", "NO DATA", "#8a949c"]
 };
 const LEVEL = { "初級": ["g", "Beginner"], "中級": ["r", "Intermediate"], "上級": ["b", "Advanced"], "最上級": ["b", "Expert"] };
@@ -246,13 +246,25 @@ function mapView(r) {
     svg += `<path d="${d}" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${TCOL[selR.c]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`; }
   svg += M.buildings;
 
+  // Lifts: running ones are blue (Rusutsu's own convention) with cabins or chairs moving uphill;
+  // closed ones are grey dashes. Blue keeps them apart from the green beginner runs.
   const liftEls = lifts.map(x => {
-    const len = Math.hypot(x.x2 - x.x1, x.y2 - x.y1), ang = Math.atan2(x.y2 - x.y1, x.x2 - x.x1) * 180 / Math.PI;
-    const on = mode === "lifts" && x === selL, running = x.k !== "cl" && x.k !== "none", w = x.g ? 4 : 3, col = LIFT_ST[x.k][2];
-    const fill = running ? `linear-gradient(${col},${col})` : `repeating-linear-gradient(90deg,${x.k === "none" ? "#b4bcc2" : "#7d8790"} 0 5px,transparent 5px 8px)`;
-    const bg = `${fill} center/100% ${on ? w + 1 : w}px no-repeat` + (on ? `,linear-gradient(#111,#111) center/100% ${w + 7}px no-repeat` : "");
+    const len = Math.hypot(x.x2 - x.x1, x.y2 - x.y1).toFixed(0), ang = (Math.atan2(x.y2 - x.y1, x.x2 - x.x1) * 180 / Math.PI).toFixed(1);
+    const on = mode === "lifts" && x === selL, col = LIFT_ST[x.k][2];
+    const moving = x.k === "op" || x.k === "slow", running = moving || x.k === "standby" || x.k === "susp";
+    const geo = `left:${x.x1}px;top:${x.y1}px;width:${len}px;transform:rotate(${ang}deg)`;
+    let bg, cls = "lift";
+    if (moving) {
+      const pitch = x.g ? 14 : 10, unit = x.g ? 5 : 3, h = x.g ? 7 : 5;
+      bg = `repeating-linear-gradient(90deg,${col} 0 ${unit}px,transparent ${unit}px ${pitch}px) 0 50%/${pitch}px ${h}px repeat-x,linear-gradient(${col},${col}) center/100% ${x.g ? 2 : 1.5}px no-repeat;--p:${pitch}px`;
+      cls += " run" + (x.g ? " gon" : "") + (x.k === "slow" ? " slow" : "");
+    } else {
+      bg = running ? `linear-gradient(${col},${col}) center/100% 3px no-repeat`
+        : `repeating-linear-gradient(90deg,${x.k === "none" ? "#b4bcc2" : "#7d8790"} 0 5px,transparent 5px 8px) center/100% ${x.g ? 4 : 3}px no-repeat`;
+    }
     const stn = (px, py) => `<span class="stn" style="left:${px - 3}px;top:${py - 3}px;background:${running ? col : "#111"};${x.g ? "" : "border-radius:4px"}"></span>`;
-    return `<button class="lift" data-lift="${esc(x.id)}" aria-label="${esc(x.en)}: ${LIFT_ST[x.k][1]}" style="left:${x.x1}px;top:${x.y1}px;width:${len.toFixed(0)}px;transform:rotate(${ang.toFixed(1)}deg);background:${bg}"></button>${stn(x.x1, x.y1)}${stn(x.x2, x.y2)}`;
+    return (on ? `<span class="liftsel" style="${geo}"></span>` : "") +
+      `<button class="${cls}" data-lift="${esc(x.id)}" aria-label="${esc(x.en)}: ${LIFT_ST[x.k][1]}" style="${geo};background:${bg}"></button>${stn(x.x1, x.y1)}${stn(x.x2, x.y2)}`;
   }).join("");
 
   const labels = M.labels.map(([x, y, a, b, small]) => { const [X, Y] = scr(x, y), vis = X > -10 && X < 350 && Y > 4 && Y < 272;
@@ -283,7 +295,7 @@ function mapView(r) {
     <div class="mapbox"><div class="maplayer" id="maplayer" style="width:${M.w}px;height:${M.h}px;transform:translate(${tx}px,${ty}px) scale(${s})">
       <svg viewBox="0 0 ${M.w} ${M.h}" width="${M.w}" height="${M.h}" aria-hidden="true">${svg}</svg>${liftEls}</div>
       ${labels}${tag}
-      <div class="legend"><span><i style="width:16px;height:4px;background:#1f9d55"></i>運転中</span><span><i style="width:16px;height:3px;background:repeating-linear-gradient(90deg,#7d8790 0 4px,transparent 4px 7px)"></i>運休</span>
+      <div class="legend"><span><i class="lgrun"></i>運転中</span><span><i style="width:16px;height:3px;background:repeating-linear-gradient(90deg,#7d8790 0 4px,transparent 4px 7px)"></i>運休</span>
         <span>${shape("g", 1)}初級</span><span>${shape("r", 1)}中級</span><span>${shape("b", 1)}上級</span></div></div>
     <div class="mpane">${pane}</div>
     <div class="mtabs" role="tablist"><button role="tab" aria-selected="${mode === "lifts"}" data-mm="lifts">リフト LIFTS</button><button role="tab" aria-selected="${mode === "trails"}" data-mm="trails">コース TRAILS</button></div>
